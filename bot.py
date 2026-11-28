@@ -26,7 +26,7 @@ new_ev = {}
 
 for lg in leagues:
     events = None
-    for q in (f"?dates={day(-1)}-{day(1)}", ""):
+    for q in ("",):
         try:
             events = get(f"{path(lg)}/scoreboard{q}")["events"]
             break
