@@ -1,12 +1,12 @@
 import json, os, re, datetime as dt, urllib.request, urllib.parse
 
 TOKEN, CHAT = os.environ["TG_TOKEN"], os.environ["TG_CHAT"]
-fol = json.load(open("follow.json"))          # {"eng.1:359": "Arsenal", "nba:13": "Los Angeles Lakers"}
+fol = json.load(open("follow.json"))
 try:
     st = json.load(open("state.json"))
     first = False
 except Exception:
-    st, first = {"ev": {}, "news": []}, True   # first run seeds state silently, no spam
+    st, first = {"ev": {}, "news": []}, True
 
 def get(p):
     req = urllib.request.Request("https://site.api.espn.com/" + p, headers={"User-Agent": "Mozilla/5.0"})
@@ -20,19 +20,14 @@ def send(t):
     urllib.request.urlopen(f"https://api.telegram.org/bot{TOKEN}/sendMessage", data, timeout=20)
 
 path = lambda lg: "apis/site/v2/sports/" + ("basketball/nba" if lg == "nba" else "soccer/" + lg)
-day = lambda o: (dt.date.today() + dt.timedelta(days=o)).strftime("%Y%m%d")
 leagues = sorted({k.split(":")[0] for k in fol})
 new_ev = {}
 
 for lg in leagues:
-    events = None
-    for q in ("",):
-        try:
-            events = get(f"{path(lg)}/scoreboard{q}")["events"]
-            break
-        except Exception as e:
-            print("scoreboard fail", lg, q, e)
-    if events is None:
+    try:
+        events = get(f"{path(lg)}/scoreboard")["events"]
+    except Exception as e:
+        print("scoreboard fail", lg, e)
         continue
     for e in events:
         c = e["competitions"][0]
@@ -65,7 +60,8 @@ for lg in leagues:
     try:
         arts = get(f"{path(lg)}/news?limit=40").get("articles", [])
     except Exception as e:
-        print("news fail", lg, e); continue
+        print("news fail", lg, e)
+        continue
     for a in arts:
         key = str(a.get("id") or a.get("headline"))
         txt = (a.get("headline", "") + " " + a.get("description", "")).lower()
