@@ -25,10 +25,15 @@ leagues = sorted({k.split(":")[0] for k in fol})
 new_ev = {}
 
 for lg in leagues:
-    try:
-        events = get(f"{path(lg)}/scoreboard?dates={day(-1)}-{day(1)}&limit=100")["events"]
-    except Exception as e:
-        print("scoreboard fail", lg, e); continue
+    events = None
+    for q in (f"?dates={day(-1)}-{day(1)}", ""):
+        try:
+            events = get(f"{path(lg)}/scoreboard{q}")["events"]
+            break
+        except Exception as e:
+            print("scoreboard fail", lg, q, e)
+    if events is None:
+        continue
     for e in events:
         c = e["competitions"][0]
         cs = {x["homeAway"]: x for x in c["competitors"]}
